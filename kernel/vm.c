@@ -157,7 +157,7 @@ print_tables(pagetable_t pagetable, int depth) { /*By Omar*/
 }
 void
 vmprint(pagetable_t pagetable) { /*Complete By Omar*/
-  printf("page table %p\n", pagetable);
+  printf("page table: %p\n", pagetable);
   print_tables(pagetable, 0);}
 #endif
 
