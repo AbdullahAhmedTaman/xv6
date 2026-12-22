@@ -26,7 +26,7 @@ struct inode {
   short minor;
   short nlink;
   uint size;
-  uint addrs[NDIRECT+1];
+  uint addrs[NDIRECT+2]; //5alenaha 2 3lshan b2a fe 1 single-indirect w 1 double-indirect zy in disk bardo
 };
 
 // map major device number to device functions.
