@@ -471,6 +471,34 @@ itrunc(struct inode *ip)
     ip->addrs[NDIRECT] = 0;
   }
 
+  // lw fe double indirect allocated
+  if (ip->addrs[NDIRECT + 1]) {
+
+    bp = bread(ip->dev, ip->addrs[NDIRECT + 1]); // hangeb el root block mn el disk ll buffer
+    a = (uint*)bp->data; // han5ly el root array of child block addresses 
+    
+    for(i=0 ; i < NINDIRECT ; i++){ // 256 i
+      if (a[i]) {
+        struct buf *bp2 = bread(ip->dev, a[i]); // hangeb el child block lw mawgod
+        uint *a2 = (uint*)bp2->data; // han5ly el child da array of data address 
+        for (j = 0; j < NINDIRECT; j++) { // 256 i
+          if (a2[j]) {
+            bfree(ip->dev, a2[j]); // free el actual data block
+          }
+        }
+        brelse(bp2); 
+        bfree(ip->dev, a[i]);
+      }  
+    }
+
+    brelse(bp);
+    bfree(ip->dev, ip->addrs[NDIRECT + 1]);
+    ip->addrs[NDIRECT + 1] = 0; // Clear el root address fe el inode
+
+
+  }
+
+
   ip->size = 0;
   iupdate(ip);
 }
