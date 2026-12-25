@@ -143,22 +143,33 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 void
-print_tables(pagetable_t pagetable, int depth) { /*By Omar*/
+print_tables(pagetable_t pagetable, int depth, uint64 prev_va) { /*By Omar*/
   pte_t *pte;
   for (int i=0; i <512;i++){
     pte = &pagetable[i];
     if((*pte & PTE_V) == 0) continue;
-    for(int j=0;j<depth;j++) printf("..");
-    printf("i %d , pte %p pa %p \n" , i , (void*)*pte , (pagetable_t)PTE2PA(*pte) );
+    for(int j=0;j<=depth;j++) printf(" ..");
+    
+int shift;
+if (depth == 0)
+  shift = 30;
+else if (depth == 1)
+  shift = 21;
+else
+  shift = 12;
+
+uint64 va = prev_va | ((uint64)i << shift);
+
+    printf("%p: pte %p pa %p \n" , (void*)va , (void*)*pte , (pagetable_t)PTE2PA(*pte) );
     if ((*pte & (PTE_R|PTE_W|PTE_X)) ==0 ){
-      print_tables((pagetable_t)PTE2PA(*pte), depth+1);
+      print_tables((pagetable_t)PTE2PA(*pte), depth+1, va);
     }   
   }
 }
 void
 vmprint(pagetable_t pagetable) { /*Complete By Omar*/
-  printf("page table: %p\n", pagetable);
-  print_tables(pagetable, 0);}
+  printf("page table %p\n", pagetable);
+  print_tables(pagetable, 0, 0);}
 #endif
 
 
