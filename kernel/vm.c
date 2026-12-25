@@ -149,7 +149,7 @@ print_tables(pagetable_t pagetable, int depth) { /*By Omar*/
     pte = &pagetable[i];
     if((*pte & PTE_V) == 0) continue;
     for(int j=0;j<depth;j++) printf("..");
-    printf("i %d , pte %p pa %p \n" , i , *pte , (pagetable_t)PTE2PA(*pte) );
+    printf("i %d , pte %p pa %p \n" , i , (void*)*pte , (pagetable_t)PTE2PA(*pte) );
     if ((*pte & (PTE_R|PTE_W|PTE_X)) ==0 ){
       print_tables((pagetable_t)PTE2PA(*pte), depth+1);
     }   
